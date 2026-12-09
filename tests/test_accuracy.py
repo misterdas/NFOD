@@ -1,6 +1,9 @@
+import json
+
 import pytest
 
-from nse_toolkit.engine import detect_flow_divergence, detect_index_rolls
+from nse_toolkit.engine import assess_run_quality, detect_flow_divergence, detect_index_rolls
+from nse_toolkit.evaluate import metrics
 from nse_toolkit.fetcher import _nearest_expiry
 from nse_toolkit.prerender import DataQualityError, _check_data_dates, render_kpis
 
@@ -57,3 +60,52 @@ def test_divergence_requires_near_atm_band():
     hits = [d for d in result if d["strike"] == 24950]
     assert hits and hits[0]["type"] == "CE_BUILDING_ABOVE"
     assert hits[0]["confidence"] in {"high", "medium"}
+
+
+def test_quality_refuses_date_mismatch():
+    issues = assess_run_quality(
+        {"date": "08-12-2026"},
+        {"timestamp": "2026-12-09T12:00:00Z", "stocks": {"NIFTY": {}}},
+    )
+    assert any("!=" in i for i in issues)
+
+
+def test_quality_accepts_matching_session():
+    assert assess_run_quality(
+        {"date": "09-12-2026"},
+        {"timestamp": "2026-12-09T12:00:00Z", "stocks": {"NIFTY": {}}},
+    ) == []
+
+
+def test_metrics_uses_directional_calls():
+    rows = [
+        {"score": 20, "direction": 1},
+        {"score": -20, "direction": -1},
+        {"score": 0, "direction": 1},
+    ]
+    m = metrics(rows)
+    assert m["calls"] == 2
+    assert m["correct_calls"] == 2
+    assert m["call_accuracy"] == 1.0
+
+
+def test_roll_basis_labels_prior_snapshot(tmp_path):
+    def doi(strike):
+        if strike == 25000:
+            return {"ce_doi": -5000, "pe_doi": -5000}
+        if strike == 25050:
+            return {"ce_doi": 3000, "pe_doi": 3000}
+        return {"ce_doi": 0, "pe_doi": 0}
+
+    strikes = [_strike(s, **doi(s)) for s in range(24000, 26001, 50)]
+    prior = tmp_path / "2026-12-08.json"
+    prior.write_text(json.dumps({"stocks": {"NIFTY": {"expiry": "30-Jun-2026", "strikes": strikes}}}))
+    result = detect_index_rolls({"NIFTY": _index(strikes)}, history_dir=str(tmp_path))
+    assert result["NIFTY"]["resistance_roll_basis"] == "prior_snapshot"
+    assert result["NIFTY"]["support_roll_basis"] == "prior_snapshot"
+
+
+def test_roll_basis_daily_change_without_history():
+    strikes = [_strike(s) for s in range(24000, 26001, 50)]
+    result = detect_index_rolls({"NIFTY": _index(strikes)})
+    assert result["NIFTY"]["resistance_roll_basis"] == "daily_change"

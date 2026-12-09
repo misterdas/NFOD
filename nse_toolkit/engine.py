@@ -18,7 +18,7 @@ Participant weighting philosophy (explicit, by design):
 import glob
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 import numpy as np
 import pandas as pd
@@ -196,6 +196,55 @@ def _data_driven_action(fii_raw: int, pro_raw: int, dii_raw: int,
     for name, _raw, p in active[1:3]:
         parts.append(f"{name} is {_dominant_leg(p)}")
     return "; ".join(parts) + "."
+
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+class DataQualityError(Exception):
+    """Raised when FDCP/option-chain data is missing, stale or mismatched."""
+
+
+def assess_run_quality(participant_summary: dict | None, oc_raw: dict) -> list[str]:
+    """Return human-readable reasons this run must not produce a verdict."""
+    issues: list[str] = []
+    if not participant_summary:
+        issues.append("No FDCP participant data (or fewer than two sessions)")
+
+    stocks = oc_raw.get("stocks", {})
+    if not stocks:
+        issues.append("Option chain is empty")
+    elif "NIFTY" not in stocks:
+        issues.append("NIFTY missing from option chain")
+
+    fcp_date = (participant_summary or {}).get("date")
+    timestamp = oc_raw.get("timestamp")
+    if not timestamp:
+        issues.append("Missing option-chain timestamp")
+    elif fcp_date:
+        try:
+            oc_date = datetime.fromisoformat(str(timestamp).replace("Z", "+00:00")).astimezone(IST).strftime("%d-%m-%Y")
+            if fcp_date != oc_date:
+                issues.append(f"FDCP latest {fcp_date} != option-chain session {oc_date}")
+        except Exception:
+            issues.append(f"Unreadable option-chain timestamp {timestamp}")
+    return issues
+
+
+def _prior_strikes(history_dir: str | None, symbol: str, expiry: str) -> list[dict] | None:
+    """Most recent archived snapshot for the same symbol/expiry, if any."""
+    if not history_dir or not os.path.isdir(history_dir):
+        return None
+    for path in reversed(sorted(glob.glob(os.path.join(history_dir, "*.json")))):
+        try:
+            with open(path) as f:
+                data = json.load(f)
+        except Exception:
+            continue
+        raw = data.get("stocks", data).get(symbol)
+        if raw and raw.get("expiry") == expiry:
+            return raw.get("strikes", [])
+    return None
 
 
 def _score_date_pair(
@@ -499,7 +548,7 @@ def build_flat_changes_history(days: int = CHANGES_DAYS) -> dict:
 
 # ── Index Roll Detection ───────────────────────────────────────────────────
 
-def detect_index_rolls(stock_data: dict) -> dict:
+def detect_index_rolls(stock_data: dict, history_dir: str | None = None) -> dict:
     """
     Detects Resistance & Support Rolls, Magnet Strikes, Expected Expiry Ranges,
     and Operator Squeeze / Trap Alarms for all tracked indices.
@@ -517,6 +566,11 @@ def detect_index_rolls(stock_data: dict) -> dict:
 
         if not ltp or not strikes:
             continue
+
+        prior_map: dict = {}
+        if history_dir:
+            prior = _prior_strikes(history_dir, symbol, expiry)
+            prior_map = {s["strike"]: s for s in prior} if prior else {}
 
         strikes = sorted(strikes, key=lambda x: x["strike"])
 
@@ -662,6 +716,9 @@ def detect_index_rolls(stock_data: dict) -> dict:
         elif pcr_doi < 0.7 and ltp > max_pain:
             divergence = "BEARISH DIVERGENCE (Operators Capping Rally)"
 
+        res_basis = "prior_snapshot" if prior_map and unwind_res in prior_map and fresh_res in prior_map else "daily_change"
+        sup_basis = "prior_snapshot" if prior_map and unwind_sup in prior_map and fresh_sup in prior_map else "daily_change"
+
         results[symbol] = {
             "ltp": ltp,
             "expiry": expiry,
@@ -679,9 +736,11 @@ def detect_index_rolls(stock_data: dict) -> dict:
             "resistance_roll": res_roll,
             "resistance_roll_type": res_roll_type,
             "resistance_roll_desc": res_roll_desc,
+            "resistance_roll_basis": res_basis,
             "support_roll": sup_roll,
             "support_roll_type": sup_roll_type,
             "support_roll_desc": sup_roll_desc,
+            "support_roll_basis": sup_basis,
             "traps_and_squeezes": traps_and_squeezes,
         }
 
@@ -1180,7 +1239,12 @@ def run_engine():
     stocks = oc_raw.get("stocks", {})
 
     participant_summary = load_participant_data(iv_modifier=compute_iv_modifier(stocks))
-    index_rolls = detect_index_rolls(stocks)
+    issues = assess_run_quality(participant_summary, oc_raw)
+    if issues:
+        for issue in issues:
+            print(f"[ENGINE] DATA QUALITY: {issue}")
+        raise DataQualityError("; ".join(issues))
+    index_rolls = detect_index_rolls(stocks, HISTORY_DIR)
     stock_breadth = scan_stock_breadth(stocks, participant_summary)
     conviction_trends = build_multiday_conviction(HISTORY_DIR, participant_summary)
     flow_divergence = detect_flow_divergence(stocks, participant_summary)

@@ -21,6 +21,8 @@ from typing import Any
 from nse_toolkit.config import (
     FDCP_FILE,
     OUTPUT_FILE,
+    FII_FUT_THRESHOLD,
+    FII_OPT_THRESHOLD,
     sort_dates_chronologically,
     clean_val,
 )
@@ -397,9 +399,9 @@ def render_takeaways(ps: dict | None) -> str:
         return format_indian_num(abs(float(v or 0)))
 
     fii_fut = float(ps.get("fii_fut_net_change") or 0)
-    if fii_fut > 5000:
+    if fii_fut > FII_FUT_THRESHOLD:
         fii_acts.append(f"bought {_a(fii_fut)} Index Futures")
-    elif fii_fut < -5000:
+    elif fii_fut < -FII_FUT_THRESHOLD:
         fii_acts.append(f"sold {_a(fii_fut)} Index Futures")
 
     fii_ce_lc = float(ps.get("fii_ce_long_change") or 0)
@@ -407,13 +409,13 @@ def render_takeaways(ps: dict | None) -> str:
     fii_pe_sc = float(ps.get("fii_pe_short_change") or 0)
     fii_pe_lc = float(ps.get("fii_pe_long_change") or 0)
 
-    if fii_ce_lc > 20000:
+    if fii_ce_lc > FII_OPT_THRESHOLD:
         fii_acts.append(f"bought {_a(fii_ce_lc)} Calls")
-    if fii_ce_sc > 20000:
+    if fii_ce_sc > FII_OPT_THRESHOLD:
         fii_acts.append(f"wrote {_a(fii_ce_sc)} Calls")
-    if fii_pe_sc > 20000:
+    if fii_pe_sc > FII_OPT_THRESHOLD:
         fii_acts.append(f"wrote {_a(fii_pe_sc)} Puts")
-    if fii_pe_lc > 20000:
+    if fii_pe_lc > FII_OPT_THRESHOLD:
         fii_acts.append(f"bought {_a(fii_pe_lc)} Puts (hedge)")
 
     if fii_acts:

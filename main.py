@@ -15,7 +15,7 @@ Usage:
 
 import argparse
 from nse_toolkit.fetcher import fetch_fdcp, fetch_option_chain, fetch_ohlc, update_embedded_csv
-from nse_toolkit.engine import run_engine, load_participant_data, compute_iv_modifier
+from nse_toolkit.engine import run_engine, load_participant_data, compute_iv_modifier, DataQualityError
 from nse_toolkit.telegram import send_gross_oi_telegram
 from nse_toolkit.prerender import prerender_index
 # from nse_toolkit.cpr import get_today_cpr, get_prior_day_cpr, send_cpr_telegram
@@ -113,7 +113,11 @@ def cmd_engine(dry_run: bool = False):
         print()
         print("Dry run complete. No output file written.")
     else:
-        run_engine()
+        try:
+            run_engine()
+        except DataQualityError as e:
+            print(f"[ENGINE] REFUSED TO RUN: {e}")
+            raise SystemExit(1)
 
 
 def cmd_prerender():
@@ -122,6 +126,11 @@ def cmd_prerender():
 
 def cmd_telegram():
     send_gross_oi_telegram()
+
+
+def cmd_evaluate():
+    from nse_toolkit.evaluate import run_evaluation
+    run_evaluation()
 
 
 def cmd_all():
@@ -152,7 +161,7 @@ def main():
         "command",
         nargs="?",
         default="all",
-        choices=["all", "fdcp", "oc", "ohlc", "engine", "prerender", "telegram", "cpr"],
+        choices=["all", "fdcp", "oc", "ohlc", "engine", "prerender", "telegram", "evaluate", "cpr"],
         help="Pipeline phase to run (default: all)",
     )
     parser.add_argument(
@@ -177,6 +186,8 @@ def main():
         cmd_prerender()
     elif args.command == "telegram":
         cmd_telegram()
+    elif args.command == "evaluate":
+        cmd_evaluate()
     # elif args.command == "cpr":
     #     cmd_cpr()
 

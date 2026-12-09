@@ -1,0 +1,275 @@
+{
+  "metrics": {
+    "sessions": 37,
+    "up_days": 23,
+    "down_days": 14,
+    "flat_days": 0,
+    "calls": 29,
+    "correct_calls": 17,
+    "call_accuracy": 0.5862,
+    "auc": 0.5295,
+    "always_up": 0.6216,
+    "always_down": 0.3784
+  },
+  "rows": [
+    {
+      "date": "13-10-2026",
+      "score": 55.0,
+      "next_date": "2026-10-14",
+      "fwd_return": -99.25,
+      "direction": -1
+    },
+    {
+      "date": "14-10-2026",
+      "score": -56.625,
+      "next_date": "2026-10-15",
+      "fwd_return": 374.6499999999978,
+      "direction": 1
+    },
+    {
+      "date": "15-10-2026",
+      "score": 45.025,
+      "next_date": "2026-10-16",
+      "fwd_return": 148.8000000000029,
+      "direction": 1
+    },
+    {
+      "date": "16-10-2026",
+      "score": -16.875,
+      "next_date": "2026-10-19",
+      "fwd_return": -257.2000000000007,
+      "direction": -1
+    },
+    {
+      "date": "19-10-2026",
+      "score": -46.32,
+      "next_date": "2026-10-21",
+      "fwd_return": -77.60000000000218,
+      "direction": -1
+    },
+    {
+      "date": "21-10-2026",
+      "score": -61.875,
+      "next_date": "2026-10-22",
+      "fwd_return": -123.69999999999709,
+      "direction": -1
+    },
+    {
+      "date": "22-10-2026",
+      "score": 68.125,
+      "next_date": "2026-10-23",
+      "fwd_return": -87.65000000000146,
+      "direction": -1
+    },
+    {
+      "date": "23-10-2026",
+      "score": -5.0,
+      "next_date": "2026-10-26",
+      "fwd_return": 153.20000000000073,
+      "direction": 1
+    },
+    {
+      "date": "26-10-2026",
+      "score": 41.875,
+      "next_date": "2026-10-27",
+      "fwd_return": -3.4500000000007276,
+      "direction": -1
+    },
+    {
+      "date": "27-10-2026",
+      "score": -13.35,
+      "next_date": "2026-10-28",
+      "fwd_return": -50.900000000001455,
+      "direction": -1
+    },
+    {
+      "date": "28-10-2026",
+      "score": 2.0,
+      "next_date": "2026-10-29",
+      "fwd_return": 237.90000000000146,
+      "direction": 1
+    },
+    {
+      "date": "29-10-2026",
+      "score": 46.075,
+      "next_date": "2026-10-30",
+      "fwd_return": 116.34999999999854,
+      "direction": 1
+    },
+    {
+      "date": "30-10-2026",
+      "score": -56.1,
+      "next_date": "2026-11-02",
+      "fwd_return": 387.7000000000007,
+      "direction": 1
+    },
+    {
+      "date": "02-11-2026",
+      "score": 20.0,
+      "next_date": "2026-11-03",
+      "fwd_return": 370.0499999999993,
+      "direction": 1
+    },
+    {
+      "date": "03-11-2026",
+      "score": 33.4,
+      "next_date": "2026-11-04",
+      "fwd_return": 149.75,
+      "direction": 1
+    },
+    {
+      "date": "04-11-2026",
+      "score": 4.4,
+      "next_date": "2026-11-05",
+      "fwd_return": 576.0,
+      "direction": 1
+    },
+    {
+      "date": "05-11-2026",
+      "score": 23.125,
+      "next_date": "2026-11-06",
+      "fwd_return": 493.75,
+      "direction": 1
+    },
+    {
+      "date": "06-11-2026",
+      "score": 31.875,
+      "next_date": "2026-11-09",
+      "fwd_return": 14.30000000000291,
+      "direction": 1
+    },
+    {
+      "date": "09-11-2026",
+      "score": 11.875,
+      "next_date": "2026-11-11",
+      "fwd_return": 210.39999999999782,
+      "direction": 1
+    },
+    {
+      "date": "11-11-2026",
+      "score": -56.475,
+      "next_date": "2026-11-12",
+      "fwd_return": 44.29999999999927,
+      "direction": 1
+    },
+    {
+      "date": "12-11-2026",
+      "score": 25.0,
+      "next_date": "2026-11-13",
+      "fwd_return": -155.04999999999927,
+      "direction": -1
+    },
+    {
+      "date": "13-11-2026",
+      "score": -17.0,
+      "next_date": "2026-11-16",
+      "fwd_return": 146.79999999999927,
+      "direction": 1
+    },
+    {
+      "date": "16-11-2026",
+      "score": 42.4,
+      "next_date": "2026-11-17",
+      "fwd_return": 96.30000000000291,
+      "direction": 1
+    },
+    {
+      "date": "17-11-2026",
+      "score": -14.25,
+      "next_date": "2026-11-18",
+      "fwd_return": -159.45000000000073,
+      "direction": -1
+    },
+    {
+      "date": "18-11-2026",
+      "score": -55.0,
+      "next_date": "2026-11-19",
+      "fwd_return": 286.34999999999854,
+      "direction": 1
+    },
+    {
+      "date": "19-11-2026",
+      "score": 68.125,
+      "next_date": "2026-11-20",
+      "fwd_return": 286.2999999999993,
+      "direction": 1
+    },
+    {
+      "date": "20-11-2026",
+      "score": -16.375,
+      "next_date": "2026-11-23",
+      "fwd_return": -450.9499999999971,
+      "direction": -1
+    },
+    {
+      "date": "23-11-2026",
+      "score": 37.0,
+      "next_date": "2026-11-25",
+      "fwd_return": 469.59999999999854,
+      "direction": 1
+    },
+    {
+      "date": "25-11-2026",
+      "score": 19.0,
+      "next_date": "2026-11-26",
+      "fwd_return": 65.25,
+      "direction": 1
+    },
+    {
+      "date": "26-11-2026",
+      "score": 11.875,
+      "next_date": "2026-11-27",
+      "fwd_return": -277.2999999999993,
+      "direction": -1
+    },
+    {
+      "date": "27-11-2026",
+      "score": -50.325,
+      "next_date": "2026-11-30",
+      "fwd_return": 543.3499999999985,
+      "direction": 1
+    },
+    {
+      "date": "30-11-2026",
+      "score": 55.0,
+      "next_date": "2026-12-01",
+      "fwd_return": -257.2999999999993,
+      "direction": -1
+    },
+    {
+      "date": "01-12-2026",
+      "score": -13.6,
+      "next_date": "2026-12-02",
+      "fwd_return": -223.25,
+      "direction": -1
+    },
+    {
+      "date": "02-12-2026",
+      "score": -55.0,
+      "next_date": "2026-12-03",
+      "fwd_return": -21.5,
+      "direction": -1
+    },
+    {
+      "date": "03-12-2026",
+      "score": 15.0,
+      "next_date": "2026-12-04",
+      "fwd_return": 50.400000000001455,
+      "direction": 1
+    },
+    {
+      "date": "04-12-2026",
+      "score": 65.5,
+      "next_date": "2026-12-07",
+      "fwd_return": 222.29999999999927,
+      "direction": 1
+    },
+    {
+      "date": "07-12-2026",
+      "score": -32.0,
+      "next_date": "2026-12-08",
+      "fwd_return": 14.149999999997817,
+      "direction": 1
+    }
+  ]
+}
