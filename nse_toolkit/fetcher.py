@@ -192,6 +192,22 @@ def _matches_expiry(record: dict, nearest_expiry: str) -> bool:
     return str(ed) == nearest_expiry if ed else False
 
 
+def _nearest_expiry(expiry_dates: list) -> str | None:
+    """Return the earliest expiry date, parsing both NSE and ISO formats."""
+    parsed: list[tuple[datetime, str]] = []
+    for value in expiry_dates or []:
+        text = str(value)
+        for fmt in ("%d-%b-%Y", "%Y-%m-%d"):
+            try:
+                parsed.append((datetime.strptime(text, fmt), text))
+                break
+            except ValueError:
+                continue
+    if not parsed:
+        return None
+    return min(parsed)[1]
+
+
 def _fetch_one_symbol(
     symbol: str,
     session_blocked: threading.Event,
@@ -242,8 +258,26 @@ def _fetch_one_symbol(
                 _log(f"  OC: FAIL {symbol} — no expiry dates")
                 return symbol, None
 
-            nearest_expiry = expiry_dates[0]
+            nearest_expiry = _nearest_expiry(expiry_dates)
+            if nearest_expiry is None:
+                if attempt < OC_RETRIES:
+                    time.sleep(0.5)
+                    continue
+                _log(f"  OC: FAIL {symbol} — unparseable expiry dates")
+                return symbol, None
             filtered = [r for r in raw if _matches_expiry(r, nearest_expiry)]
+            if not filtered:
+                if attempt < OC_RETRIES:
+                    time.sleep(0.5)
+                    continue
+                _log(f"  OC: FAIL {symbol} — no strikes for nearest expiry {nearest_expiry}")
+                return symbol, None
+            if not underlying:
+                if attempt < OC_RETRIES:
+                    time.sleep(0.5)
+                    continue
+                _log(f"  OC: FAIL {symbol} — missing underlying LTP")
+                return symbol, None
 
             strikes = []
             for row in filtered:
@@ -262,6 +296,13 @@ def _fetch_one_symbol(
                     "pe_ltp": pe.get("lastPrice", 0),
                     "pe_iv": pe.get("impliedVolatility", 0),
                 })
+
+            if not strikes:
+                if attempt < OC_RETRIES:
+                    time.sleep(0.5)
+                    continue
+                _log(f"  OC: FAIL {symbol} — empty strike list")
+                return symbol, None
 
             return symbol, {"ltp": underlying, "expiry": nearest_expiry, "strikes": strikes}
 

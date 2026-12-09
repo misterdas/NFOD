@@ -158,6 +158,46 @@ def _participant_score(p: dict, fut_th: float, opt_th: float) -> int:
     return max(-25, min(25, int(s)))
 
 
+def retail_put_verdict(client_pe_net_buy: float, fii_pe_net_short_chg: float) -> tuple[str | None, int]:
+    """Return the put-confirmation message and score when retail is net short puts
+    and FII is net long puts. Both legs are bearish, so the nudge is -5."""
+    if client_pe_net_buy < -RETAIL_TRAP_THRESHOLD and fii_pe_net_short_chg < -FII_OPT_THRESHOLD:
+        return (
+            "RETAIL PUT CONFIRMATION: Retail is net short puts while FIIs are net long puts, building the floor.",
+            -5,
+        )
+    return None, 0
+
+
+def _dominant_leg(p: dict) -> str:
+    """Name the largest net change for one participant, with its market meaning."""
+    legs = [
+        (abs(p["fut_chg"]), "index futures", p["fut_chg"]),
+        (abs(p["ce_net_short_chg"]), "index calls", p["ce_net_short_chg"]),
+        (abs(p["pe_net_short_chg"]), "index puts", p["pe_net_short_chg"]),
+    ]
+    _, label, value = max(legs)
+    if value > 0:
+        verb = {"index futures": "buying", "index calls": "writing", "index puts": "writing"}[label]
+    else:
+        verb = {"index futures": "shorting", "index calls": "covering", "index puts": "building"}[label]
+    return f"{verb} {label}"
+
+
+def _data_driven_action(fii_raw: int, pro_raw: int, dii_raw: int,
+                       fii: dict, pro: dict, dii: dict) -> str:
+    """Name the largest movers instead of a fixed phrase."""
+    active = [("FII", fii_raw, fii), ("Pro", pro_raw, pro), ("DII", dii_raw, dii)]
+    active = [a for a in active if a[1] != 0]
+    if not active:
+        return "Mixed operator signals — expecting rangebound consolidation."
+    active.sort(key=lambda a: abs(a[1]), reverse=True)
+    parts = [f"{active[0][0]} desks are {_dominant_leg(active[0][2])}"]
+    for name, _raw, p in active[1:3]:
+        parts.append(f"{name} is {_dominant_leg(p)}")
+    return "; ".join(parts) + "."
+
+
 def _score_date_pair(
     fii_today: dict, fii_prev: dict | None,
     pro_today: dict, pro_prev: dict | None,
@@ -219,9 +259,11 @@ def _score_date_pair(
         if client_ce_net_buy < -RETAIL_TRAP_THRESHOLD and fii["ce_net_short_chg"] < -FII_OPT_THRESHOLD:
             retail_confirmation_score = 5
             retail_confirmation_message = "RETAIL CALL CONFIRMATION: Retail not chasing rally as FIIs cover calls."
-        elif client_pe_net_buy < -RETAIL_TRAP_THRESHOLD and fii["pe_net_short_chg"] < -FII_OPT_THRESHOLD:
-            retail_confirmation_score = -5
-            retail_confirmation_message = "RETAIL PUT CONFIRMATION: Retail reducing hedges while FIIs unwind put floor."
+        else:
+            message, points = retail_put_verdict(client_pe_net_buy, fii["pe_net_short_chg"])
+            if message:
+                retail_confirmation_message = message
+                retail_confirmation_score = points
 
     score = max(
         -SCORE_CLIP,
@@ -242,7 +284,7 @@ def _score_date_pair(
         action_desc = "FIIs are adding heavy Call shorts while unwinding Put support."
     elif score <= -15:
         bias_label = "MODERATE BEARISH"
-        action_desc = "Operators are capping upside via Call writing."
+        action_desc = _data_driven_action(fii_raw_score, pro_raw_score, dii_raw_score, fii, pro, dii)
     else:
         bias_label = "NEUTRAL / SIDEWAYS"
         action_desc = "Mixed operator signals — expecting rangebound consolidation."
@@ -510,7 +552,8 @@ def detect_index_rolls(stock_data: dict) -> dict:
             pain_map[tp] = total_loss
         max_pain = min(pain_map, key=lambda k: pain_map[k]) if pain_map else ltp
 
-        magnet_strike = round((max_pain * 0.5 + res_wall * 0.25 + sup_wall * 0.25) / step_size) * step_size
+        magnet_strike = max_pain
+        magnet_basis = "MAX_PAIN"
         expiry_min = round((min(sup_wall, max_pain) - step_size) / step_size) * step_size
         expiry_max = round((max(res_wall, max_pain) + step_size) / step_size) * step_size
         expiry_range_str = f"{int(expiry_min):,} – {int(expiry_max):,}"
@@ -540,15 +583,15 @@ def detect_index_rolls(stock_data: dict) -> dict:
                 traps_and_squeezes.append({
                     "type": "SYN_BULL",
                     "strike": atm_strike["strike"],
-                    "badge": "SYNTHETIC PREMIUM",
-                    "desc": f"Synthetic futures (+{premium:.1f} pts). Operators are loading Calls / Shorting Puts.",
+                    "badge": "SYNTHETIC PREMIUM (PARITY)",
+                    "desc": f"Synthetic futures premium +{premium:.1f} pts vs spot. Parity deviation, not proof of operator intent; rates, dividends and liquidity can contribute.",
                 })
             elif premium < -20:
                 traps_and_squeezes.append({
                     "type": "SYN_BEAR",
                     "strike": atm_strike["strike"],
-                    "badge": "SYNTHETIC DISCOUNT",
-                    "desc": f"Synthetic futures ({premium:.1f} pts). Operators are shorting futures via spread Parity.",
+                    "badge": "SYNTHETIC DISCOUNT (PARITY)",
+                    "desc": f"Synthetic futures discount {premium:.1f} pts vs spot. Parity deviation, not proof of operator intent; rates, dividends and liquidity can contribute.",
                 })
 
         for s in near:
@@ -624,6 +667,7 @@ def detect_index_rolls(stock_data: dict) -> dict:
             "expiry": expiry,
             "max_pain": max_pain,
             "magnet_strike": magnet_strike,
+            "magnet_basis": magnet_basis,
             "expiry_range": expiry_range_str,
             "pcr_oi": pcr_oi,
             "pcr_doi": pcr_doi,
@@ -829,25 +873,30 @@ def detect_flow_divergence(stock_data: dict, participant_summary: dict | None) -
                 })
                 continue
 
-            # Price above strike but CE building
-            if ltp > st and ce_doi > resistance_th:
+            # Price just above strike but CE building: near-ATM pile-up, not proof of resistance
+            band = 0.02 * ltp
+            if st < ltp <= st + band and ce_doi > resistance_th:
+                confidence = "high" if ce_doi > 2 * resistance_th else "medium"
                 divergences.append({
                     "symbol": sym,
                     "strike": st,
-                    "type": "RESISTANCE_BUILDING",
-                    "signal": "Price above yet CE building",
-                    "desc": f"LTP {ltp:,.1f} > {st} but CE OI building (+{ce_doi:,}). Smart money adding resistance above — rally cap imminent?",
+                    "type": "CE_BUILDING_ABOVE",
+                    "signal": "CE building just above price",
+                    "confidence": confidence,
+                    "desc": f"LTP {ltp:,.1f} is within 2% above {st} while CE OI builds (+{ce_doi:,}). Near-ATM call pile-up; not a confirmed resistance level.",
                 })
                 continue
 
-            # Price below strike but PE unwinding
-            if ltp < st and pe_doi < -floor_th:
+            # Price just below strike but PE unwinding: near-ATM floor fade
+            if st - band <= ltp < st and pe_doi < -floor_th:
+                confidence = "high" if abs(pe_doi) > 2 * floor_th else "medium"
                 divergences.append({
                     "symbol": sym,
                     "strike": st,
-                    "type": "FLOOR_WEAKENING",
-                    "signal": "Price below yet PE unwinding",
-                    "desc": f"LTP {ltp:,.1f} < {st} but PE unwinding ({pe_doi:,}). Support below price fading — further downside risk.",
+                    "type": "PE_UNWINDING_BELOW",
+                    "signal": "PE unwinding just below price",
+                    "confidence": confidence,
+                    "desc": f"LTP {ltp:,.1f} is within 2% below {st} while PE OI unwinds ({pe_doi:,}). Near-ATM floor fade; not a confirmed breakdown.",
                 })
                 continue
 

@@ -3,7 +3,7 @@
   "executive_summary": {
     "bias_label": "MODERATE BEARISH",
     "smart_money_score": -28.4,
-    "action_desc": "Operators are capping upside via Call writing.",
+    "action_desc": "Pro desks are writing index calls; DII is building index puts.",
     "score_breakdown": {
       "fii_raw_score": 0,
       "pro_raw_score": -25,
@@ -26,7 +26,7 @@
     "action_desc": "Operators are capping upside via Call writing.",
     "retail_trap_alarm": null,
     "trap_adjustment": 0,
-    "retail_confirmation_message": "RETAIL PUT CONFIRMATION: Retail reducing hedges while FIIs unwind put floor.",
+    "retail_confirmation_message": "RETAIL PUT CONFIRMATION: Retail is net short puts while FIIs are net long puts, building the floor.",
     "retail_confirmation_score": -5,
     "fii_dii_modifier": 0,
     "iv_modifier_applied": 0.0,
@@ -496,7 +496,7 @@
       "prev_date": "07-12-2026",
       "score": -28.4,
       "bias": "MODERATE BEARISH",
-      "actionDesc": "Operators are capping upside via Call writing.",
+      "actionDesc": "Pro desks are writing index calls; DII is building index puts.",
       "fiiRawScore": 0,
       "proRawScore": -25,
       "diiRawScore": -21,
@@ -506,7 +506,7 @@
   "verdict": {
     "score": -28.4,
     "bias": "MODERATE BEARISH",
-    "actionDesc": "Operators are capping upside via Call writing.",
+    "actionDesc": "Pro desks are writing index calls; DII is building index puts.",
     "scoreBreakdown": {
       "fii": 1.0,
       "pro": 0.6,
@@ -621,7 +621,7 @@
   },
   "retail": {
     "trapAlarm": null,
-    "confirmationMessage": "RETAIL PUT CONFIRMATION: Retail reducing hedges while FIIs unwind put floor.",
+    "confirmationMessage": "RETAIL PUT CONFIRMATION: Retail is net short puts while FIIs are net long puts, building the floor.",
     "confirmationScore": -5,
     "adjustment": 0
   },

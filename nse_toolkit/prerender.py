@@ -183,8 +183,23 @@ def _kpi_card(h: str, v: float | None, c: str) -> str:
     )
 
 
-def render_kpis(tm: dict, pm: dict | None) -> str:
-    """Mirror views/gross.js renderKPIs()."""
+class DataQualityError(Exception):
+    """Raised when input data dates or completeness do not support a verdict."""
+
+
+def _check_data_dates(ps: dict | None, latest_fdcp_date: str | None) -> None:
+    """Refuse to render when the verdict JSON and the FDCP table are not the same session."""
+    if not ps:
+        raise DataQualityError("No verdict data in docs/money_flow_data.json")
+    json_date = ps.get("date")
+    if json_date != latest_fdcp_date:
+        raise DataQualityError(
+            f"Date mismatch: verdict {json_date} vs FDCP latest {latest_fdcp_date}"
+        )
+
+
+def render_kpis(tm: dict, pm: dict | None, ps: dict | None) -> str:
+    """Mirror views/gross.js renderKPIs(), using the engine composite score."""
     fii_t = tm.get("FII", {})
     fii_p = pm.get("FII") if pm else None
     client_t = tm.get("Client", {})
@@ -206,10 +221,21 @@ def render_kpis(tm: dict, pm: dict | None) -> str:
         pr_calls = (_chg(pro_t, pro_p, "Option Index Call Long") or 0) - (_chg(pro_t, pro_p, "Option Index Call Short") or 0)
         pr_puts = (_chg(pro_t, pro_p, "Option Index Put Short") or 0) - (_chg(pro_t, pro_p, "Option Index Put Long") or 0)
 
-    bias = (fii_fut or 0) + (pr_calls or 0) + (pr_puts or 0)
-    bias_txt = "BULLISH" if bias > 20000 else "BEARISH" if bias < -20000 else "NEUTRAL / MIXED"
-    bias_cls_str = "pos-up" if bias > 0 else ("pos-down" if bias < 0 else "")
-    bias_sub = "Score" + (f" +{int(bias)}" if bias > 0 else f" {int(bias)}")
+    if ps is not None:
+        score = float(ps.get("smart_money_score", 0) or 0)
+        bias_txt = (
+            "Strongly Bullish" if score >= 40 else
+            "Bullish" if score >= 15 else
+            "Strongly Bearish" if score <= -40 else
+            "Bearish" if score <= -15 else
+            "Mixed / Neutral"
+        )
+        bias_cls_str = "pos-up" if score > 0 else ("pos-down" if score < 0 else "")
+        bias_sub = "Score" + (f" +{score:g}" if score > 0 else f" {score:g}")
+    else:
+        bias_txt = "NO DATA"
+        bias_cls_str = ""
+        bias_sub = "Score 0"
 
     return (
         '<section class="kpi-bar">'
@@ -504,15 +530,6 @@ def render_gross_html() -> str:
     pm = rows[prev]
     p2m = rows[prev2] if prev2 else None
 
-    parts = [render_kpis(tm, pm)]
-    parts.append(
-        '<main class="dash-grid">'
-        f'<div class="main-col">{" ".join(render_instrument_table(i, tm, pm, p2m) for i in INSTRUMENTS)}</div>'
-        f'{render_right_rail(tm, pm)}'
-        '</main>'
-    )
-
-    # Takeaways from money_flow_data.json
     ps = None
     if os.path.exists(OUTPUT_FILE):
         try:
@@ -521,6 +538,16 @@ def render_gross_html() -> str:
             ps = mf.get("participant_summary")
         except Exception:
             pass
+    _check_data_dates(ps, latest)
+
+    parts = [render_kpis(tm, pm, ps)]
+    parts.append(
+        '<main class="dash-grid">'
+        f'<div class="main-col">{" ".join(render_instrument_table(i, tm, pm, p2m) for i in INSTRUMENTS)}</div>'
+        f'{render_right_rail(tm, pm)}'
+        '</main>'
+    )
+
     parts.append(render_takeaways(ps))
 
     return '<div class="noscript-fallback">' + "".join(parts) + '</div>'

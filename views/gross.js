@@ -91,7 +91,7 @@ NFOD.views.gross = (function () {
     </div>`;
   }
 
-  function renderKPIs(tm, pm) {
+  function renderKPIs(tm, pm, score) {
     const fii = tm["FII"], fiiP = pm && pm["FII"];
     const fiiFut = fii && fiiP ? (fii["Future Index Long"] - fiiP["Future Index Long"]) - (fii["Future Index Short"] - fiiP["Future Index Short"]) : null;
     const client = tm["Client"], clP = pm && pm["Client"];
@@ -99,8 +99,9 @@ NFOD.views.gross = (function () {
     const pro = tm["Pro"], proP = pm && pm["Pro"];
     const prCalls = pro && proP ? (pro["Option Index Call Long"] - proP["Option Index Call Long"]) - (pro["Option Index Call Short"] - proP["Option Index Call Short"]) : null;
     const prPuts = pro && proP ? (pro["Option Index Put Short"] - proP["Option Index Put Short"]) - (pro["Option Index Put Long"] - proP["Option Index Put Long"]) : null;
-    const bias = (fiiFut || 0) + (prCalls || 0) + (prPuts || 0);
-    const biasTxt = bias > 20000 ? "BULLISH" : bias < -20000 ? "BEARISH" : "NEUTRAL / MIXED";
+    const label = score >= 40 ? "Strongly Bullish" : score >= 15 ? "Bullish"
+      : score <= -40 ? "Strongly Bearish" : score <= -15 ? "Bearish" : "Mixed / Neutral";
+    const scoreCls = score > 0 ? "pos-up" : score < 0 ? "pos-down" : "";
     const cls = v => v === null ? "-" : v >= 0 ? "pos-up" : "pos-down";
     return `<section class="kpi-bar">
       ${kpi("FII Index Futures (Net)", NFOD.utils.formatIndianNum(fiiFut), cls(fiiFut))}
@@ -108,8 +109,8 @@ NFOD.views.gross = (function () {
       ${kpi("Pro Index Calls (Net)", NFOD.utils.formatIndianNum(prCalls), cls(prCalls))}
       <div class="kpi-card">
         <div class="kpi-header">Institutional Bias</div>
-        <div class="kpi-value ${bias > 0 ? "pos-up" : bias < 0 ? "pos-down" : ""}">${biasTxt}</div>
-        <div class="kpi-sub">Score ${bias > 0 ? "+" : ""}${bias}</div>
+        <div class="kpi-value ${scoreCls}">${label}</div>
+        <div class="kpi-sub">Score ${score > 0 ? "+" : ""}${score}</div>
       </div>
     </section>`;
   }
@@ -164,12 +165,15 @@ NFOD.views.gross = (function () {
     </div>`;
   }
 
-  function render(state) {
+  async function render(state) {
     const view = document.getElementById("view-gross");
     const token = ++renderSeq;
     const idx = state.dateIndex;
     const tm = NFOD.data.getParticipantMap(state.dates[idx]);
     const pm = state.dates[idx - 1] ? NFOD.data.getParticipantMap(state.dates[idx - 1]) : null;
+    const mf = await NFOD.data.loadMoneyFlow();
+    if (token !== renderSeq) return;      // stale render — a newer one superseded us
+    const score = (mf && mf.participant_summary && mf.participant_summary.smart_money_score) || 0;
     let netActions = [];
     INSTRUMENTS.forEach(inst => {
       PARTS.forEach(p => {
@@ -178,19 +182,14 @@ NFOD.views.gross = (function () {
         if (net) netActions.push({ participant: p, instrument: inst.title, action: net > 0 ? "Bought" : "Sold", net });
       });
     });
-    const body = renderKPIs(tm, pm) +
+    const body = renderKPIs(tm, pm, score) +
       `<main class="dash-grid">
         <div class="main-col">${INSTRUMENTS.map(i => renderInstrumentTable(i, idx)).join("")}</div>
         ${renderRightRail(netActions)}
       </main>`;
-    // Reserve the takeaways slot (min-height in CSS) so the async fill below
-    // doesn't shift the page — that append was the dominant CLS source.
     view.innerHTML = body + `<div class="takeaways" id="takeaways-slot"></div>`;
-    NFOD.data.loadMoneyFlow().then(mf => {
-      if (token !== renderSeq) return;      // stale render — a newer one superseded us
-      const slot = view.querySelector("#takeaways-slot");
-      if (slot) slot.innerHTML = renderTakeaways(mf);
-    });
+    const slot = view.querySelector("#takeaways-slot");
+    if (slot) slot.innerHTML = renderTakeaways(mf);
   }
   return { render };
 })();
