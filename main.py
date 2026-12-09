@@ -130,7 +130,7 @@ def cmd_telegram():
 
 def cmd_evaluate():
     from nse_toolkit.evaluate import run_evaluation
-    run_evaluation()
+    run_evaluation(json_path="docs/eval_score.json")
 
 
 def cmd_all():
