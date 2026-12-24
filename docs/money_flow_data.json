@@ -1,98 +1,98 @@
 {
-  "timestamp": "2026-12-23T14:31:09.701345+00:00",
+  "timestamp": "2026-12-24T14:31:08.779338+00:00",
   "executive_summary": {
-    "bias_label": "MODERATE BULLISH",
-    "smart_money_score": 15.0,
-    "action_desc": "Net positive institutional flows with mild Put short additions.",
+    "bias_label": "HIGH CONFIDENCE BEARISH",
+    "smart_money_score": -48.125,
+    "action_desc": "FIIs are adding heavy Call shorts while unwinding Put support.",
     "score_breakdown": {
-      "fii_raw_score": 0,
-      "pro_raw_score": 25,
-      "dii_raw_score": 0,
+      "fii_raw_score": -25,
+      "pro_raw_score": -25,
+      "dii_raw_score": 25,
       "fii_weight": 1.0,
       "pro_weight": 0.6,
       "dii_weight": 0.4,
-      "weighted_clipped_before_adjustments": 15.0,
-      "trap_adjustment": 0,
+      "weighted_clipped_before_adjustments": -30.0,
+      "trap_adjustment": -15,
       "retail_confirmation_score": 0,
-      "fii_dii_modifier": 0,
+      "fii_dii_modifier": -3.125,
       "iv_modifier": 0.0
     }
   },
   "participant_summary": {
-    "date": "23-12-2026",
-    "prev_date": "22-12-2026",
-    "smart_money_score": 15.0,
-    "bias_label": "MODERATE BULLISH",
-    "action_desc": "Net positive institutional flows with mild Put short additions.",
-    "retail_trap_alarm": null,
-    "trap_adjustment": 0,
+    "date": "24-12-2026",
+    "prev_date": "23-12-2026",
+    "smart_money_score": -48.125,
+    "bias_label": "HIGH CONFIDENCE BEARISH",
+    "action_desc": "FIIs are adding heavy Call shorts while unwinding Put support.",
+    "retail_trap_alarm": "RETAIL CALL TRAP ALERT: Retail buying calls while FIIs aggressively write calls.",
+    "trap_adjustment": -15,
     "retail_confirmation_message": null,
     "retail_confirmation_score": 0,
-    "fii_dii_modifier": 0,
+    "fii_dii_modifier": -3.125,
     "iv_modifier_applied": 0.0,
-    "weighted_clipped_before_adjustments": 15.0,
-    "fii_fut_net_change": -1916.0,
-    "fii_fut_long_change": 9958.0,
-    "fii_fut_short_change": 11874.0,
-    "fii_ce_long_change": 71479.0,
-    "fii_ce_short_change": 73989.0,
-    "fii_ce_net_short_change": 2510.0,
-    "fii_pe_long_change": 109006.0,
-    "fii_pe_short_change": 113877.0,
-    "fii_pe_net_short_change": 4871.0,
-    "fii_raw_score": 0,
-    "fii_stk_fut_net_change": 20047.0,
-    "fii_stk_fut_long_change": 20662.0,
-    "fii_stk_fut_short_change": 615.0,
-    "fii_stk_ce_net_change": -21120.0,
-    "fii_stk_pe_net_change": 5745.0,
-    "pro_fut_net_change": 4079.0,
-    "pro_fut_long_change": 1798.0,
-    "pro_fut_short_change": -2281.0,
-    "pro_ce_long_change": 81201.0,
-    "pro_ce_short_change": 29091.0,
-    "pro_ce_net_short_change": -52110.0,
-    "pro_pe_long_change": 142347.0,
-    "pro_pe_short_change": 152259.0,
-    "pro_pe_net_short_change": 9912.0,
-    "pro_raw_score": 25,
-    "pro_stk_fut_net_change": 6706.0,
-    "pro_stk_fut_long_change": -13907.0,
-    "pro_stk_fut_short_change": -20613.0,
-    "pro_stk_ce_net_change": -47339.0,
-    "pro_stk_pe_net_change": 22625.0,
-    "dii_fut_net_change": -1189.0,
-    "dii_fut_long_change": -1138.0,
-    "dii_fut_short_change": 51.0,
-    "dii_ce_long_change": 540.0,
-    "dii_ce_short_change": 170.0,
-    "dii_ce_net_short_change": -370.0,
-    "dii_pe_long_change": -455.0,
-    "dii_pe_short_change": 0.0,
-    "dii_pe_net_short_change": 455.0,
-    "dii_raw_score": 0,
-    "dii_stk_fut_net_change": -27318.0,
-    "dii_stk_fut_long_change": 3564.0,
-    "dii_stk_fut_short_change": 30882.0,
-    "dii_stk_ce_net_change": 18051.0,
-    "dii_stk_pe_net_change": -1865.0,
-    "client_ce_net_buy": -49970.0,
-    "client_pe_net_buy": 15238.0,
-    "client_ce_long_change": 419381.0,
-    "client_ce_short_change": 469351.0,
-    "client_pe_long_change": 456268.0,
-    "client_pe_short_change": 441030.0,
-    "client_fut_net_change": -974.0,
-    "client_fut_long_change": 1128.0,
-    "client_fut_short_change": 2102.0,
-    "client_stk_fut_net_change": 565.0,
-    "client_stk_fut_long_change": -18015.0,
-    "client_stk_fut_short_change": -18580.0,
-    "client_stk_ce_net_change": 50408.0,
-    "client_stk_pe_net_change": -26505.0,
-    "fii_fut_net_carried": -106586.0,
-    "pro_fut_net_carried": -20127.0,
-    "dii_fut_net_carried": 7324.0,
+    "weighted_clipped_before_adjustments": -30.0,
+    "fii_fut_net_change": -4671.0,
+    "fii_fut_long_change": -7022.0,
+    "fii_fut_short_change": -2351.0,
+    "fii_ce_long_change": 80756.0,
+    "fii_ce_short_change": 125290.0,
+    "fii_ce_net_short_change": 44534.0,
+    "fii_pe_long_change": 57508.0,
+    "fii_pe_short_change": 3535.0,
+    "fii_pe_net_short_change": -53973.0,
+    "fii_raw_score": -25,
+    "fii_stk_fut_net_change": -24086.0,
+    "fii_stk_fut_long_change": 5070.0,
+    "fii_stk_fut_short_change": 29156.0,
+    "fii_stk_ce_net_change": 29681.0,
+    "fii_stk_pe_net_change": -26709.0,
+    "pro_fut_net_change": -4039.0,
+    "pro_fut_long_change": 178.0,
+    "pro_fut_short_change": 4217.0,
+    "pro_ce_long_change": 262725.0,
+    "pro_ce_short_change": 297136.0,
+    "pro_ce_net_short_change": 34411.0,
+    "pro_pe_long_change": 175210.0,
+    "pro_pe_short_change": 24249.0,
+    "pro_pe_net_short_change": -150961.0,
+    "pro_raw_score": -25,
+    "pro_stk_fut_net_change": 3393.0,
+    "pro_stk_fut_long_change": 2254.0,
+    "pro_stk_fut_short_change": -1139.0,
+    "pro_stk_ce_net_change": -86223.0,
+    "pro_stk_pe_net_change": -17461.0,
+    "dii_fut_net_change": 6218.0,
+    "dii_fut_long_change": 4718.0,
+    "dii_fut_short_change": -1500.0,
+    "dii_ce_long_change": 760.0,
+    "dii_ce_short_change": 610.0,
+    "dii_ce_net_short_change": -150.0,
+    "dii_pe_long_change": -1190.0,
+    "dii_pe_short_change": 500.0,
+    "dii_pe_net_short_change": 1690.0,
+    "dii_raw_score": 25,
+    "dii_stk_fut_net_change": 5485.0,
+    "dii_stk_fut_long_change": 10696.0,
+    "dii_stk_fut_short_change": 5211.0,
+    "dii_stk_ce_net_change": -8004.0,
+    "dii_stk_pe_net_change": 3835.0,
+    "client_ce_net_buy": 78795.0,
+    "client_pe_net_buy": -203244.0,
+    "client_ce_long_change": 931152.0,
+    "client_ce_short_change": 852357.0,
+    "client_pe_long_change": 115019.0,
+    "client_pe_short_change": 318263.0,
+    "client_fut_net_change": 2492.0,
+    "client_fut_long_change": 3702.0,
+    "client_fut_short_change": 1210.0,
+    "client_stk_fut_net_change": 15208.0,
+    "client_stk_fut_long_change": 6728.0,
+    "client_stk_fut_short_change": -8480.0,
+    "client_stk_ce_net_change": 64546.0,
+    "client_stk_pe_net_change": 40335.0,
+    "fii_fut_net_carried": -111257.0,
+    "pro_fut_net_carried": -24166.0,
+    "dii_fut_net_carried": 13542.0,
     "weights": {
       "fii": 1.0,
       "pro": 0.6,
@@ -519,14 +519,24 @@
       "actionDesc": "Net positive institutional flows with mild Put short additions.",
       "fiiRawScore": 0,
       "proRawScore": 25,
-      "diiRawScore": 0,
+      "diiRawScore": 0
+    },
+    {
+      "date": "24-12-2026",
+      "prev_date": "23-12-2026",
+      "score": -48.125,
+      "bias": "HIGH CONFIDENCE BEARISH",
+      "actionDesc": "FIIs are adding heavy Call shorts while unwinding Put support.",
+      "fiiRawScore": -25,
+      "proRawScore": -25,
+      "diiRawScore": 25,
       "ivModifier": 0.0
     }
   ],
   "verdict": {
-    "score": 15.0,
-    "bias": "MODERATE BULLISH",
-    "actionDesc": "Net positive institutional flows with mild Put short additions.",
+    "score": -48.125,
+    "bias": "HIGH CONFIDENCE BEARISH",
+    "actionDesc": "FIIs are adding heavy Call shorts while unwinding Put support.",
     "scoreBreakdown": {
       "fii": 1.0,
       "pro": 0.6,
@@ -537,113 +547,113 @@
   "participants": {
     "fii": {
       "futures": {
-        "net": -1916.0,
-        "long": 9958.0,
-        "short": 11874.0,
-        "stockNet": 20047.0,
-        "stockLong": 20662.0,
-        "stockShort": 615.0,
-        "netCarried": -106586.0
+        "net": -4671.0,
+        "long": -7022.0,
+        "short": -2351.0,
+        "stockNet": -24086.0,
+        "stockLong": 5070.0,
+        "stockShort": 29156.0,
+        "netCarried": -111257.0
       },
       "options": {
         "ce": {
-          "long": 71479.0,
-          "short": 73989.0,
-          "netShort": 2510.0
+          "long": 80756.0,
+          "short": 125290.0,
+          "netShort": 44534.0
         },
         "pe": {
-          "long": 109006.0,
-          "short": 113877.0,
-          "netShort": 4871.0
+          "long": 57508.0,
+          "short": 3535.0,
+          "netShort": -53973.0
         },
-        "stkCeNet": -21120.0,
-        "stkPeNet": 5745.0
+        "stkCeNet": 29681.0,
+        "stkPeNet": -26709.0
       },
-      "rawScore": 0
+      "rawScore": -25
     },
     "pro": {
       "futures": {
-        "net": 4079.0,
-        "long": 1798.0,
-        "short": -2281.0,
-        "stockNet": 6706.0,
-        "stockLong": -13907.0,
-        "stockShort": -20613.0,
-        "netCarried": -20127.0
+        "net": -4039.0,
+        "long": 178.0,
+        "short": 4217.0,
+        "stockNet": 3393.0,
+        "stockLong": 2254.0,
+        "stockShort": -1139.0,
+        "netCarried": -24166.0
       },
       "options": {
         "ce": {
-          "long": 81201.0,
-          "short": 29091.0,
-          "netShort": -52110.0
+          "long": 262725.0,
+          "short": 297136.0,
+          "netShort": 34411.0
         },
         "pe": {
-          "long": 142347.0,
-          "short": 152259.0,
-          "netShort": 9912.0
+          "long": 175210.0,
+          "short": 24249.0,
+          "netShort": -150961.0
         },
-        "stkCeNet": -47339.0,
-        "stkPeNet": 22625.0
+        "stkCeNet": -86223.0,
+        "stkPeNet": -17461.0
       },
-      "rawScore": 25
+      "rawScore": -25
     },
     "dii": {
       "futures": {
-        "net": -1189.0,
-        "long": -1138.0,
-        "short": 51.0,
-        "stockNet": -27318.0,
-        "stockLong": 3564.0,
-        "stockShort": 30882.0,
-        "netCarried": 7324.0
+        "net": 6218.0,
+        "long": 4718.0,
+        "short": -1500.0,
+        "stockNet": 5485.0,
+        "stockLong": 10696.0,
+        "stockShort": 5211.0,
+        "netCarried": 13542.0
       },
       "options": {
         "ce": {
-          "long": 540.0,
-          "short": 170.0,
-          "netShort": -370.0
+          "long": 760.0,
+          "short": 610.0,
+          "netShort": -150.0
         },
         "pe": {
-          "long": -455.0,
-          "short": 0.0,
-          "netShort": 455.0
+          "long": -1190.0,
+          "short": 500.0,
+          "netShort": 1690.0
         },
-        "stkCeNet": 18051.0,
-        "stkPeNet": -1865.0
+        "stkCeNet": -8004.0,
+        "stkPeNet": 3835.0
       },
-      "rawScore": 0
+      "rawScore": 25
     },
     "client": {
       "futures": {
-        "net": -974.0,
-        "long": 1128.0,
-        "short": 2102.0,
-        "stockNet": 565.0,
-        "stockLong": -18015.0,
-        "stockShort": -18580.0,
+        "net": 2492.0,
+        "long": 3702.0,
+        "short": 1210.0,
+        "stockNet": 15208.0,
+        "stockLong": 6728.0,
+        "stockShort": -8480.0,
         "netCarried": 0
       },
       "options": {
         "ce": {
-          "long": 419381.0,
-          "short": 469351.0,
-          "netBuy": -49970.0
+          "long": 931152.0,
+          "short": 852357.0,
+          "netBuy": 78795.0
         },
         "pe": {
-          "long": 456268.0,
-          "short": 441030.0,
-          "netBuy": 15238.0
+          "long": 115019.0,
+          "short": 318263.0,
+          "netBuy": -203244.0
         },
-        "stkCeNet": 50408.0,
-        "stkPeNet": -26505.0
+        "stkCeNet": 64546.0,
+        "stkPeNet": 40335.0
       }
     }
   },
   "retail": {
-    "trapAlarm": null,
+    "trapAlarm": "RETAIL CALL TRAP ALERT: Retail buying calls while FIIs aggressively write calls.",
     "confirmationMessage": null,
     "confirmationScore": 0,
-    "adjustment": 0
+    "adjustment": -15
   },
   "weights": {
     "fii": 1.0,
@@ -667,21 +677,21 @@
   "conviction": {
     "NIFTY": {
       "dates": [
-        "2026-12-17",
         "2026-12-18",
         "2026-12-21",
         "2026-12-22",
-        "2026-12-23"
+        "2026-12-23",
+        "2026-12-24"
       ],
       "strikes": []
     },
     "BANKNIFTY": {
       "dates": [
-        "2026-12-17",
         "2026-12-18",
         "2026-12-21",
         "2026-12-22",
-        "2026-12-23"
+        "2026-12-23",
+        "2026-12-24"
       ],
       "strikes": []
     }
